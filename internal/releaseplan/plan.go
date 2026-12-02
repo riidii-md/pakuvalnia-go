@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/riidii-md/pakuvalnia-go/internal/manifest"
+	"github.com/riidii-md/pakuvalnia-go/internal/toolchain"
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/semver"
 )
@@ -125,7 +126,7 @@ func Resolve(ctx context.Context, root string, m manifest.ManifestV1, facts Repo
 	if m.Version.Value == "semantic" {
 		value = strings.TrimPrefix(value, "v")
 	}
-	p = ReleasePlan{Project: m.Project, Build: m.Build, Source: SourceIdentity{facts.Repository, facts.Commit, facts.Tag}, Version: Version{facts.Tag, value, m.Version.Variable, append([]string{}, m.Version.Probe.Args...), strings.ReplaceAll(m.Version.Probe.Expect, "{version}", value)}, Packages: append([]string{}, m.Packages.Formats...), Channels: []string{}, Toolchain: Toolchain{"1.27.1", "2.18.2", "1.52.0"}, ConsumerGo: module.Go.Version}
+	p = ReleasePlan{Project: m.Project, Build: m.Build, Source: SourceIdentity{facts.Repository, facts.Commit, facts.Tag}, Version: Version{facts.Tag, value, m.Version.Variable, append([]string{}, m.Version.Probe.Args...), strings.ReplaceAll(m.Version.Probe.Expect, "{version}", value)}, Packages: append([]string{}, m.Packages.Formats...), Channels: []string{}, Toolchain: Toolchain{toolchain.GoVersion, toolchain.GoReleaserVersion, toolchain.SyftVersion}, ConsumerGo: module.Go.Version}
 	sort.Strings(p.Packages)
 	if m.Channels.Homebrew {
 		p.Channels = append(p.Channels, "homebrew")

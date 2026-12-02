@@ -1,6 +1,6 @@
 # Manifest v1
 
-The current foundation supports local validation and normalized planning only. Snapshot, publication, and package-channel commands are not implemented yet.
+The current CLI supports local validation, normalized planning, and [secretless snapshots](snapshots.md). Publication and package-channel commands are not implemented yet.
 
 See [the minimal manifest](../testdata/consumers/minimal/.pakuvalnia.yml) and [editor schema](../schemas/pakuvalnia-v1.schema.json).
 
@@ -20,7 +20,7 @@ Limits are in UTF-8 bytes: manifest 64 KiB, identifiers 64, description/expected
 
 The consumer go.mod must be a regular file contained in the checkout and at most 1 MiB. Module reading uses Go's root-constrained filesystem API; external symlinks and special files are rejected before parsing.
 
-The version linker symbol is package-qualified. `semantic` injects 1.2.3 for v1.2.3; `tag` injects v1.2.3. Probe args contain 1–16 literal strings, never shell commands. Expect contains exactly one `{version}` placeholder. Arguments will be passed directly to the binary when snapshot/native verification is implemented.
+The version linker symbol is package-qualified. `semantic` injects 1.2.3 for v1.2.3; `tag` injects v1.2.3. Probe args contain 1–16 literal strings, never shell commands. Expect contains exactly one `{version}` placeholder. Snapshots pass these arguments directly to the current host's binary. Hosted native verification for all six targets is a later publication gate.
 
 Unknown fields, duplicate keys, YAML anchors/aliases, multiple documents, controls, and template delimiters fail closed. Consumer metadata is literal data. Runtime validation is authoritative; the JSON schema provides basic editor checks and cannot prove filesystem containment or safe YAML structure.
 

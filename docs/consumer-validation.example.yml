@@ -1,0 +1,10 @@
+# Adoption example. Use only after the exact v0.1.0 source tag is published.
+name: Packaging validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    uses: riidii-md/pakuvalnia-go/.github/workflows/validate.yml@v0.1.0

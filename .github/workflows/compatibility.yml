@@ -1,0 +1,46 @@
+name: Isolated legacy GoReleaser comparison
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+      config:
+        type: string
+        required: false
+        default: .goreleaser.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: consumer
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: riidii-md/pakuvalnia-go/.github/actions/setup-pakuvalnia@v0.1.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: consumer/go.mod
+          cache: false
+      - name: Reject persisted credentials before legacy hooks
+        shell: bash
+        run: pakuvalnia-credential-check --repository "$GITHUB_WORKSPACE/consumer" --temp "$RUNNER_TEMP" --home "$HOME"
+      - name: Compare in a disposable copy without publication
+        shell: bash
+        env:
+          LEGACY_CONFIG: ${{ inputs.config }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+        run: pakuvalnia-legacy-snapshot --root "$GITHUB_WORKSPACE/consumer" --config "$LEGACY_CONFIG" --repository "$SOURCE_REPOSITORY" --output "$RUNNER_TEMP/pakuvalnia-comparison"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pakuvalnia-legacy-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pakuvalnia-comparison/comparison.json
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7
