@@ -35,6 +35,6 @@
   ],
   "packages": [],
   "channels": [],
-  "toolchain": {"go": "1.27.1", "goreleaser": "2.18.2", "syft": "1.52.0"},
+  "toolchain": {"go": "1.27.4", "goreleaser": "2.18.2", "syft": "1.52.0"},
   "consumer_go": "1.26.0"
 }

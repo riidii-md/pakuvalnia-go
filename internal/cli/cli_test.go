@@ -18,7 +18,7 @@ func TestVersions(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if result["goreleaser"] != "2.18.2" || result["go"] != "1.27.1" {
+	if result["goreleaser"] != "2.18.2" || result["go"] != "1.27.4" {
 		t.Fatalf("wrong versions: %v", result)
 	}
 }
@@ -61,6 +61,22 @@ func TestSafeErrors(t *testing.T) {
 		var diagnostic map[string]any
 		if json.Unmarshal(stderr.Bytes(), &diagnostic) != nil || diagnostic["code"] == nil {
 			t.Fatal(stderr.String())
+		}
+	}
+}
+
+func TestSnapshotArgumentErrors(t *testing.T) {
+	for _, args := range [][]string{{"snapshot", "--unknown=secret"}, {"snapshot", "--root", "/missing"}, {"snapshot", "unexpected"}} {
+		var out, stderr bytes.Buffer
+		if Run(args, &out, &stderr) == 0 {
+			t.Fatalf("accepted invalid snapshot arguments: %v", args)
+		}
+		if strings.Contains(stderr.String(), "secret") {
+			t.Fatal("unsafe diagnostic")
+		}
+		var diagnostic map[string]any
+		if json.Unmarshal(stderr.Bytes(), &diagnostic) != nil || diagnostic["field"] == "command" {
+			t.Fatalf("snapshot was not dispatched: %s", stderr.String())
 		}
 	}
 }

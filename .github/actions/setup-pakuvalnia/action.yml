@@ -1,0 +1,41 @@
+name: Set up Pakuvalnia Go
+description: Build the engine and verify centrally pinned packaging tools
+outputs:
+  engine-root:
+    description: Exact engine source directory for trusted workflow helpers
+    value: ${{ steps.bootstrap.outputs.engine_root }}
+  bin-directory:
+    description: Private directory added to PATH
+    value: ${{ steps.bootstrap.outputs.bin_directory }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: '1.27.4'
+        cache: false
+    - name: Bootstrap exact tools
+      id: bootstrap
+      shell: bash
+      env:
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        GOENV: 'off'
+        GOWORK: 'off'
+        GOPROXY: https://proxy.golang.org
+        GOSUMDB: sum.golang.org
+        GOPRIVATE: ''
+        GONOSUMDB: ''
+      run: |
+        engine_root="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        if [[ -z "$ACTION_REF" && -z "$ACTION_REPOSITORY" ]]; then
+          engine_version=dev
+        elif [[ "$ACTION_REPOSITORY" == riidii-md/pakuvalnia-go && "$ACTION_REF" == v0.1.0 ]]; then
+          engine_version=v0.1.0
+        else
+          echo 'Setup requires the matching exact source tag; moving refs are not accepted.' >&2
+          exit 1
+        fi
+        cd "$engine_root"
+        bin_directory="$(go run ./toolchain/bootstrap.go --parent "$RUNNER_TEMP" --engine-version "$engine_version" --github-path "$GITHUB_PATH")"
+        printf 'engine_root=%s\nbin_directory=%s\n' "$engine_root" "$bin_directory" >> "$GITHUB_OUTPUT"
